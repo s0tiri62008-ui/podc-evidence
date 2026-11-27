@@ -19,6 +19,7 @@ Recorded from the project owner's answers on 27 Nov 2026. "Default" means the ow
 | 17 | Only negative briefs are covered ("In Progress" and "Final Mega Briefs"). 1ACs and the LD folder are out of scope. |
 | 18 | Existing briefs are audited and reported but not blocked. Contribution counting starts on launch day. |
 | 19 | Chrome on laptops is the main way members work. |
+| 13 | Credit is a "Cut by" tag on the card, one contributor per card. Fixing someone else's card earns nothing. Tags are removed when a brief is finalized; the tracker has already recorded the credit by then. |
 | 20 | A free AI tier is acceptable provided it never costs money. Rules come first; AI is an optional helper for fuzzy checks. |
 
 ## Assumed (not explicitly answered)
@@ -34,5 +35,5 @@ Recorded from the project owner's answers on 27 Nov 2026. "Default" means the ow
 | # | Question |
 | --- | --- |
 | 2 | Whether the system can run under the club Google account. The owner knows the coach and will ask; the coach has not yet agreed to the one-time authorization. |
-| 5 | How strictly the whole-paragraph rule is enforced, given that it can only be checked when the source page can be fetched and read. |
-| 13 | How a card is credited to a member. Proposal: a "cut by" tag on the card itself, filled in automatically by the card builder. |
+| 5 | Whole-paragraph rule. Proposed and awaiting confirmation: ellipses are rejected; a quote shorter than its source paragraph is a coach-review flag, checked only when the source page can be read. |
+| 13a | Exact tag wording. Working default: "Cut by SP." at the end of the citation. |
