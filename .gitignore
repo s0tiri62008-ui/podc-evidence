@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.clasp.json
+.clasprc.json
+*.log
+# Never commit club data: exported briefs, rosters, or tracker exports
+data/
+exports/
