@@ -6,3 +6,4 @@ node_modules/
 # Never commit club data: exported briefs, rosters, or tracker exports
 data/
 exports/
+private/
