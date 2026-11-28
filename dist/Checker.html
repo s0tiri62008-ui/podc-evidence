@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<style>
+  :root { --ink:#1f2328; --muted:#5b6470; --line:#d9dee4; --bg:#f6f7f9; --card:#fff; --bad:#b3261e; --badbg:#fdeceb; --warn:#8a5a00; --warnbg:#fff4d6; --ok:#1b6e3c; --okbg:#e6f4ea; --accent:#1a4f8b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:20px; margin:0 0 2px; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  select, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  select { flex:1 1 320px; min-width:0; }
+  button { cursor:pointer; background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.secondary { background:#fff; color:var(--accent); }
+  button:disabled { opacity:.55; cursor:default; }
+  .layout { background:#fff; border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-bottom:16px; }
+  .layout code { font:13px/1.5 "Times New Roman", serif; }
+  .summary { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 14px; }
+  .pill { border-radius:999px; padding:3px 12px; font-weight:600; font-size:13px; }
+  .pill.bad { background:var(--badbg); color:var(--bad); } .pill.ok { background:var(--okbg); color:var(--ok); } .pill.info { background:#e9eef5; color:#33475b; } .pill.warn { background:var(--warnbg); color:var(--warn); }
+  .note { color:var(--muted); margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--line); border-radius:6px; padding:12px 14px; margin-bottom:10px; }
+  .card.fail { border-left-color:var(--bad); } .card.existing { border-left-color:#c9a23a; } .card.pass { border-left-color:var(--ok); } .card.para { border-left-color:#8896a5; }
+  .card h3 { margin:0 0 2px; font-size:15px; }
+  .cite { color:var(--muted); font-size:13px; margin:0 0 8px; overflow-wrap:anywhere; }
+  ul { margin:4px 0 0; padding-left:20px; } li { margin:3px 0; }
+  .probs li { color:var(--bad); } .probs li span { color:var(--ink); }
+  .warns { margin-top:8px; } .warns li { color:var(--warn); } .warns li span { color:var(--ink); }
+  .label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-top:8px; }
+  a { color:var(--accent); }
+  details { margin-top:18px; } summary { cursor:pointer; font-weight:600; }
+  .status { padding:30px 0; color:var(--muted); text-align:center; }
+  .err { background:var(--badbg); color:var(--bad); border-radius:6px; padding:10px 12px; margin-bottom:12px; }
+  footer { margin-top:28px; color:var(--muted); font-size:12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PODC Evidence Checker</h1>
+  <p class="sub">Pick a brief to see which cards need fixing and why.</p>
+  <div class="bar">
+    <select id="brief" aria-label="Brief"><option value="">Loading briefs…</option></select>
+    <button id="recheck" disabled>Re-check now</button>
+    <button id="open" class="secondary" disabled>Open brief</button>
+  </div>
+  <div class="layout"><div class="label" style="margin-top:0">Club citation layout</div><code id="layout"></code></div>
+  <div id="error"></div>
+  <div id="out"><div class="status">Loading…</div></div>
+  <footer>These checks cover form only: that the citation is complete and in order, and the quote is marked and underlined. They do not check that a source is accurate or that the evidence supports its tag. Coaches still review that.</footer>
+</main>
+<script>
+(function () {
+  var sel = document.getElementById('brief'), out = document.getElementById('out'), err = document.getElementById('error');
+  var btnRecheck = document.getElementById('recheck'), btnOpen = document.getElementById('open');
+  var current = null;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function showError(e) { err.innerHTML = ''; err.appendChild(el('div', 'err', (e && e.message) ? e.message : String(e))); busy(false); }
+  function busy(on) { btnRecheck.disabled = on || !sel.value; btnOpen.disabled = !sel.value; sel.disabled = on; }
+
+  function list(items, cls, title) {
+    var wrap = document.createDocumentFragment();
+    if (title) wrap.appendChild(el('div', 'label', title));
+    var ul = el('ul', cls);
+    items.forEach(function (t) { var li = el('li'); li.appendChild(el('span', null, t)); ul.appendChild(li); });
+    wrap.appendChild(ul);
+    return wrap;
+  }
+
+  function cardBox(c) {
+    var kind = c.status === 'fail' ? (c.blocking ? 'fail' : 'existing') : (c.status === 'pass' ? 'pass' : 'para');
+    var box = el('div', 'card ' + kind);
+    var h = el('h3');
+    if (c.link) { var a = el('a', null, c.tag); a.href = c.link; h.appendChild(a); } else h.textContent = c.tag;
+    box.appendChild(h);
+    box.appendChild(el('p', 'cite', c.cite + (c.cite && c.cite.length >= 140 ? '…' : '')));
+    if (c.status === 'paraphrase') box.appendChild(el('div', 'note', 'A cited paraphrase in italics. It is not counted as a card.'));
+    if (c.problems.length) box.appendChild(list(c.problems, 'probs', c.blocking ? 'Fix before this brief can be finalized' : 'Failing, but this card existed at launch so it does not block finalizing'));
+    if (c.warnings.length) box.appendChild(list(c.warnings, 'warns', 'Worth a look'));
+    return box;
+  }
+
+  function render(r) {
+    current = r;
+    out.innerHTML = '';
+    var s = el('div', 'summary');
+    s.appendChild(el('span', 'pill ' + (r.summary.blocking ? 'bad' : 'ok'), r.summary.blocking ? r.summary.blocking + ' to fix before finalizing' : 'Nothing blocking finalizing'));
+    if (r.summary.failing > r.summary.blocking) s.appendChild(el('span', 'pill warn', (r.summary.failing - r.summary.blocking) + ' older cards failing'));
+    s.appendChild(el('span', 'pill info', r.summary.passing + ' of ' + r.summary.cards + ' cards pass'));
+    s.appendChild(el('span', 'pill info', r.status));
+    out.appendChild(s);
+    out.appendChild(el('p', 'note', (r.note ? r.note + ' ' : '') + 'Checked ' + r.checkedAt + '.'));
+
+    r.orphans.forEach(function (o) {
+      var box = el('div', 'card fail');
+      box.appendChild(el('h3', null, 'Under “' + o.tag + '”'));
+      box.appendChild(el('p', 'cite', o.preview + '…'));
+      box.appendChild(list([o.problem], 'probs', 'Fix before this brief can be finalized'));
+      out.appendChild(box);
+    });
+    var blocking = r.cards.filter(function (c) { return c.status === 'fail' && c.blocking; });
+    var older = r.cards.filter(function (c) { return c.status === 'fail' && !c.blocking; });
+    var rest = r.cards.filter(function (c) { return c.status !== 'fail'; });
+    blocking.forEach(function (c) { out.appendChild(cardBox(c)); });
+    if (older.length) {
+      var d1 = el('details'); d1.open = !blocking.length;
+      d1.appendChild(el('summary', null, 'Older cards that fail (' + older.length + ')'));
+      older.forEach(function (c) { d1.appendChild(cardBox(c)); });
+      out.appendChild(d1);
+    }
+    if (rest.length) {
+      var d2 = el('details');
+      d2.appendChild(el('summary', null, 'Passing cards and paraphrases (' + rest.length + ')'));
+      rest.forEach(function (c) { d2.appendChild(cardBox(c)); });
+      out.appendChild(d2);
+    }
+    if (!r.cards.length && !r.orphans.length) out.appendChild(el('div', 'status', 'No evidence cards found in this brief yet.'));
+    busy(false);
+  }
+
+  function load(recheck) {
+    if (!sel.value) return;
+    err.innerHTML = '';
+    busy(true);
+    out.innerHTML = '';
+    out.appendChild(el('div', 'status', recheck ? 'Re-checking and updating highlights…' : 'Reading the brief…'));
+    google.script.run.withSuccessHandler(render).withFailureHandler(showError).podcApiReport(sel.value, !!recheck);
+  }
+
+  sel.addEventListener('change', function () { try { localStorage.setItem('podcBrief', sel.value); } catch (e) {} load(false); });
+  btnRecheck.addEventListener('click', function () { load(true); });
+  btnOpen.addEventListener('click', function () { if (current && current.url) window.open(current.url, '_blank'); });
+
+  google.script.run.withSuccessHandler(function (data) {
+    document.getElementById('layout').textContent = data.layout;
+    sel.innerHTML = '';
+    if (!data.briefs.length) { sel.appendChild(new Option('No briefs yet', '')); out.innerHTML = ''; out.appendChild(el('div', 'status', 'The tracker has not read any briefs yet.')); return; }
+    sel.appendChild(new Option('Choose a brief…', ''));
+    var groups = {};
+    data.briefs.forEach(function (b) {
+      var g = groups[b.status];
+      if (!g) { g = groups[b.status] = document.createElement('optgroup'); g.label = b.status; sel.appendChild(g); }
+      g.appendChild(new Option(b.name + (b.blocking ? '  —  ' + b.blocking + ' to fix' : ''), b.id));
+    });
+    var saved = null;
+    try { saved = localStorage.getItem('podcBrief'); } catch (e) {}
+    if (saved && data.briefs.some(function (b) { return b.id === saved; })) { sel.value = saved; load(false); }
+    else { out.innerHTML = ''; out.appendChild(el('div', 'status', 'Choose a brief above.')); busy(false); }
+  }).withFailureHandler(showError).podcApiBriefs();
+})();
+</script>
+</body>
+</html>

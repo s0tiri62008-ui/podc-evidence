@@ -5,9 +5,12 @@
 
 /** A card is identified by its source link plus its quoted text, so it survives being moved or re-tagged. */
 function cardFingerprint(cite, card) {
-  var key = cite.sourceUrl ? urlKey(cite.sourceUrl) : 'nolink:' + normForCompare(card.cite.text).slice(0, 80);
+  // The contributor tag is left out, so removing it at finalization never changes a card's identity.
+  var citeText = normForCompare(String(card.cite.text).replace(/[\s.,;]*\bcut\s+by\s*:?\s*[A-Za-z][A-Za-z0-9]{0,7}\b[\s.]*$/i, ''));
+  var key = cite.sourceUrl ? urlKey(cite.sourceUrl) : 'nolink:' + citeText.slice(0, 80);
   var q = normForCompare(card.quote.text);
-  return { id: hash53(key + '|' + (q || 'cite:' + normForCompare(card.cite.text).slice(0, 160))), urlKey: key, quoteKey: q.slice(0, 60) };
+  // The leading letter keeps spreadsheets from reading an all-digit ID as a number.
+  return { id: 'c' + hash53(key + '|' + (q || 'cite:' + citeText.slice(0, 160))), urlKey: key, quoteKey: q.slice(0, 60) };
 }
 
 function paragraphRanges(parts) {

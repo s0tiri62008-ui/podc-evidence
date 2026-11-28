@@ -22,6 +22,21 @@ Recorded from the project owner's answers on 27 Nov 2026. "Default" means the ow
 | 13 | Credit is a "Cut by" tag on the card, one contributor per card. Fixing someone else's card earns nothing. Tags are removed when a brief is finalized; the tracker has already recorded the credit by then. |
 | 20 | A free AI tier is acceptable provided it never costs money. Rules come first; AI is an optional helper for fuzzy checks. |
 
+## Approved
+
+Stage 1 of the recommended solution was approved on 28 Nov 2026 ("looks good"), together with the whole-paragraph treatment: ellipses are rejected, and "quote shorter than its source paragraph" will be a coach flag once source checking exists in stage 2.
+
+## Settled while building
+
+| Topic | How it works |
+| --- | --- |
+| Existing cards | Every card present at launch is marked "Before launch". It is reported and shaded but never counted and never blocks finalizing. |
+| Existing final briefs | Briefs already in the Final folder at launch are report-only: never shaded, never moved. |
+| When a tag is required | Until the card has been credited. After finalization strips tags, credited cards no longer need one. |
+| Gate | A brief may be Final only when no card added since launch is failing. |
+| Paraphrases | A citation followed only by italic text is reported as a paraphrase and not counted. |
+| Ellipsis in the source | Allowed when followed by `[ellipsis in original]`. Needs coach confirmation. |
+
 ## Assumed (not explicitly answered)
 
 | # | Assumption |
@@ -35,5 +50,4 @@ Recorded from the project owner's answers on 27 Nov 2026. "Default" means the ow
 | # | Question |
 | --- | --- |
 | 2 | Whether the system can run under the club Google account. The owner knows the coach and will ask; the coach has not yet agreed to the one-time authorization. |
-| 5 | Whole-paragraph rule. Proposed and awaiting confirmation: ellipses are rejected; a quote shorter than its source paragraph is a coach-review flag, checked only when the source page can be read. |
 | 13a | Exact tag wording. Working default: "Cut by SP." at the end of the citation. |

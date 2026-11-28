@@ -275,3 +275,10 @@ test('card links point at the tag heading', () => {
   const r = run([], goodCard({ cutBy: 'SP' }));
   assert.match(r.rows[0].link, /^https:\/\/docs\.google\.com\/document\/d\/docA\/edit\?tab=t\.0#heading=h\.\d+$/);
 });
+
+test('a paraphrase or link-less card keeps its identity when its tag is removed', () => {
+  const para = (cutBy) => [B.tag('T'), B.cite(CITE, URL, { cutBy }), B.analysis('The article describes the fires as wind-driven.')];
+  assert.equal(audit(para('SP')).cards[0].id, audit(para()).cards[0].id);
+  const noLink = (cutBy) => [B.tag('T'), B.cite(CITE, null, { cutBy }), B.quote(QUOTE_A, [QUOTE_B], QUOTE_C)];
+  assert.equal(audit(noLink('SP')).cards[0].id, audit(noLink()).cards[0].id);
+});
