@@ -128,7 +128,8 @@ Google Sheets, Google Docs, Drive and Apps Script cost nothing on a personal Goo
 
 ## Sources
 
-- Stoa Team Policy rules 2025-26: https://www.stoausa.org/_files/ugd/559d9d_be9ba67adb45463fb9c9c02f294b1f7c.pdf
+- Stoa Rulebook 2026-27, Team Policy III.H.3 and Philosophy of Evidence Standards: https://stoa-rulebook.netlify.app/
+- Stoa Team Policy rules 2025-26 (earlier edition): https://www.stoausa.org/_files/ugd/559d9d_be9ba67adb45463fb9c9c02f294b1f7c.pdf
 - Apps Script quotas: https://developers.google.com/apps-script/guides/services/quotas
 - Apps Script triggers: https://developers.google.com/apps-script/guides/triggers
 - Apps Script web apps: https://developers.google.com/apps-script/guides/web

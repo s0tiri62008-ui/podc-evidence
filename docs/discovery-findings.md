@@ -48,7 +48,8 @@ Newer briefs put analysis, impacts and strategy notes in italics, often prefixed
 - Google Docs offers scripts an on-open trigger and timed triggers, but no on-edit trigger. A script cannot react to, or block, an individual edit in a Doc.
 - Apps Script on a free Gmail account allows 90 minutes of triggered runtime per day and 6 minutes per run.
 - Revision history is not a usable record of who wrote which card: a non-owner sees a single revision entry for an actively edited brief.
-- Stoa's 2025-26 Team Policy rules (Part III, F.3) require authors if available, publication name, complete date, URL, the citation placed directly above or below the quote, verbatim complete sentences, no added ellipses, and no splicing of non-contiguous sentences. As read, they do not require the entire paragraph; that appears to be a club standard. To be confirmed against the 2026-27 rules.
+- Stoa's 2025-26 Team Policy rules (Part III, F.3) require authors if available, publication name, complete date, URL, the citation placed directly above or below the quote, verbatim complete sentences, no added ellipses, and no splicing of non-contiguous sentences. As read, the 2025-26 edition does not require the entire paragraph.
+- **Correction, 30 Nov 2026:** the 2026-27 rules (III.H.3.1, read from https://stoa-rulebook.netlify.app/) do require it: evidence must include enough context to verify intent, at minimum the complete paragraph the quote is taken from. The whole-paragraph rule is a league rule, not only a club one. See the source table in the evidence standard.
 
 ## Open decisions
 

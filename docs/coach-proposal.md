@@ -41,7 +41,7 @@ Day-to-day use is described in [Using it](using-it.md).
 
 ## What it checks
 
-The full rules are in the one-page [evidence standard](evidence-standard.md), which combines the formatting template with what coaches have been asking for in brief comments.
+The full rules are in the one-page [evidence standard](evidence-standard.md), which combines Stoa's 2026-27 evidence rules, the club formatting template, and what coaches have been asking for in brief comments. It lists the source of every rule.
 
 - **Blocks finalizing**: no tag; a missing author, credentials, publication, publication description, date, title, access date or link (or the explicit "No author provided" style marker where one truly does not exist); "Last, First" or "et al."; an impossible date; a broken link; a quote with no quotation marks or nothing underlined; an ellipsis; a missing contributor tag.
 - **Flagged for a coach, does not block**: a quote that starts mid-sentence, a tag that is bold text and not a heading, wrong font or size, an access date before the publication date.
@@ -105,4 +105,5 @@ Because so many existing cards fail, **cards that exist on launch day are report
 - DebateX add-on: https://workspace.google.com/marketplace/app/debatex/807988861187
 - Google Workspace for Education for homeschools: https://support.google.com/a/answer/9485953
 - "Show editors" availability: https://workspaceupdates.googleblog.com/2021/05/view-more-context-on-google-docs-edits-with-show-editors.html
-- Stoa Team Policy rules 2025-26: https://www.stoausa.org/_files/ugd/559d9d_be9ba67adb45463fb9c9c02f294b1f7c.pdf
+- Stoa Rulebook 2026-27, Team Policy III.H.3 and Philosophy of Evidence Standards: https://stoa-rulebook.netlify.app/
+- Stoa Team Policy rules 2025-26 (earlier edition): https://www.stoausa.org/_files/ugd/559d9d_be9ba67adb45463fb9c9c02f294b1f7c.pdf

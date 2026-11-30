@@ -65,4 +65,27 @@ Example (invented source):
 2. `[ellipsis in original]` as the way to keep an ellipsis that is in the source.
 3. "Tag is not a Heading style" and "card shares a tag" as flags, not blockers.
 4. Citation size. The template says 10 pt throughout; some recent briefs use 8 pt with the read-aloud parts underlined at 12 pt. The checker currently flags anything other than 10 pt.
-5. Stoa's own rules require verbatim complete sentences but, as far as could be confirmed, not the whole paragraph. The whole-paragraph rule is treated here as a club rule.
+5. Which of the club's additions to Stoa's rules should block a brief, and which should only be flagged. See the table below.
+
+## Where each rule comes from
+
+Stoa's 2026-27 Team Policy rules were read from the online Stoa Rulebook at https://stoa-rulebook.netlify.app/ (section III.H.3 and the Philosophy of Evidence Standards, marked current as of August 2026). That site does not say who publishes it, so a coach should confirm the wording against the copy Stoa distributes.
+
+| Rule in this standard | Source |
+| --- | --- |
+| Complete paragraph the quote is taken from | Stoa III.H.3: evidence must include enough context to verify intent, at minimum the complete paragraph. Also the club template. |
+| All authors, publication name, complete date, link, citation directly above or below the quote | Stoa III.H.3 |
+| Access date for online sources | Stoa Philosophy of Evidence Standards. Also coach comments. |
+| "No author provided" and a stated missing date | Stoa Philosophy of Evidence Standards, which gives "no author provided" and "no publication date available". The checker accepts either wording for the date. |
+| No added ellipses; an ellipsis may stay only if it is in the original | Stoa III.H.3 |
+| No "et al." | Follows from Stoa's "all authors". Also a coach comment. |
+| Author credentials | Stoa says to record them but does not make them a citation requirement. Required here because coaches ask for them. |
+| Publication description | Club only. The most common coach comment. |
+| First name before last name; full publication name | Club only. Coach comments. |
+| Title in quotation marks | Club only. In the template; Stoa does not list a title. |
+| Quotation marks around the quote; only the read portion underlined; square brackets for insertions | Club template. Stoa's rules do not cover formatting. |
+| Fonts and sizes | Club template |
+| The single citation order | Club decision of 27 Nov 2026, taken from the layout the newest briefs already use |
+| `(No credentials provided)`, `[ellipsis in original]`, "Cut by" tag | Proposed for this checker. Not from Stoa or the template. |
+
+Two Stoa points the checker does not cover: a source with no publication date should give its last-updated date as well as the access date, and whether the quoted text really is the complete paragraph. The second needs the source page and is planned as a coach flag in stage 2.
