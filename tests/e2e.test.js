@@ -57,7 +57,7 @@ test('full season flow', () => {
   assert.equal(L().Status, 'Existing final (report only)');
   assert.deepEqual(world.docShading('A'), [false, true, false, false, false, false, false, false], 'only the failing citation is shaded');
   assert.equal(world.batchUpdates.filter((b) => b.id === 'L').length, 0, 'an existing final brief is never written to');
-  assert.deepEqual(world.triggers.map((t) => t.fn).sort(), ['podcHourly', 'podcOnEdit', 'podcSendDigest']);
+  assert.deepEqual(world.triggers.map((t) => t.fn).sort(), ['podcHourly', 'podcOnEdit', 'podcSendDigest', 'podcSendMemberEmails']);
   assert.ok(P.readSettings_(world.ss).launchDate, 'launch date recorded');
   assert.match(world.alerts[world.alerts.length - 1], /Set up is complete/);
 
@@ -148,6 +148,28 @@ test('full season flow', () => {
   assert.match(world.emails[0].htmlBody, /Nia Price<\/td><td[^>]*>1<\/td>/);
   assert.match(world.emails[0].htmlBody, /Messy Neg/);
   assert.match(world.emails[0].htmlBody, /format checks only/);
+
+  // ---- Member emails: each member hears only about their own failing cards, once per change.
+  world.emails.length = 0;
+  const failingNow = world.ss.table('Cards').filter((c) => c['In brief now'] === true && c.Status === 'Fails' && c['Before launch'] !== true && c.Contributor);
+  assert.ok(failingNow.length >= 1);
+  const owner = failingNow[0].Contributor;
+  const other = owner === 'SP' ? 'NP' : 'SP';
+  assert.ok(failingNow.every((c) => c.Contributor === owner), 'test data: one member owns the failing cards');
+  const rosterSheet = world.ss.getSheetByName('Roster');
+  rosterSheet.getRange(2, 4, 2, 1).setValues([['sam@example.org'], ['nia@example.org']]);
+  assert.equal(P.podcSendMemberEmails(), 1);
+  assert.equal(world.emails.length, 1);
+  assert.equal(world.emails[0].to, owner === 'SP' ? 'sam@example.org' : 'nia@example.org');
+  assert.match(world.emails[0].htmlBody, /Messy Neg/);
+  assert.match(world.emails[0].htmlBody, /No author credentials/);
+  assert.ok(!world.emails[0].htmlBody.includes(other === 'SP' ? 'Sam Park' : 'Nia Price'), 'no other member is named');
+  assert.ok(!/Accepted/.test(world.emails[0].htmlBody), 'no totals in member emails');
+  assert.equal(P.podcSendMemberEmails(), 0, 'unchanged list is not sent again');
+  assert.equal(world.emails.length, 1);
+  world.ss.getSheetByName('Settings').getRange(1, 1, 20, 2).getValues().forEach((r, i) => { if (r[0] === 'Email members') world.ss.getSheetByName('Settings').getRange(i + 1, 2).setValue('no'); });
+  world.props.PODC_MEMBER_MAIL = '{}';
+  assert.equal(P.podcSendMemberEmails(), 0, 'switched off in Settings');
 
   // ---- Checker page.
   const list = plain(P.podcApiBriefs());

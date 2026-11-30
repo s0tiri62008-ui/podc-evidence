@@ -36,6 +36,7 @@ var SETTINGS_ROWS = [
   ['Coach emails', '', 'Who gets the weekly digest and alerts. Separate addresses with commas.'],
   ['Digest day', 'Monday', 'Day of the week the digest is sent.'],
   ['Shade failing citations', 'yes', 'yes or no. Shading is light red and clears itself when the card is fixed.'],
+  ['Email members', 'yes', 'yes or no. Each member with an email on the Roster gets an email listing their own failing cards, at most once a day and only when the list has changed.'],
   ['Launch date', '', 'Filled in by Set up. Cards that existed before this are never counted.'],
   ['Checker page link', '', 'Paste the web app link here after publishing the checker page. It is included in emails.']
 ];
@@ -64,7 +65,7 @@ function ensureTracker_() {
   ensureSheet_(ss, SHEET_TOTALS, ['Member', 'Tag', 'Accepted cards', 'Currently failing', 'First credit', 'Last credit']);
   ensureSheet_(ss, SHEET_BRIEFS, BRIEF_COLUMNS.map(function (c) { return c[1]; }));
   ensureSheet_(ss, SHEET_CARDS, CARD_COLUMNS.map(function (c) { return c[1]; }));
-  ensureSheet_(ss, SHEET_ROSTER, ['Name', 'Tag', 'Active', 'Notes']);
+  ensureSheet_(ss, SHEET_ROSTER, ['Name', 'Tag', 'Active', 'Email', 'Notes']);
   var st = ss.getSheetByName(SHEET_SETTINGS);
   if (!st) {
     st = ss.insertSheet(SHEET_SETTINGS);
@@ -99,6 +100,7 @@ function readSettings_(ss) {
     coachEmails: String(out['Coach emails'] || '').split(/[,;\s]+/).filter(function (e) { return /@/.test(e); }),
     digestDay: String(out['Digest day'] || 'Monday').trim(),
     shade: !/^(no|false|off|0)$/.test(shade),
+    emailMembers: !/^(no|false|off|0)$/.test(String(out['Email members'] == null || out['Email members'] === '' ? 'yes' : out['Email members']).toLowerCase()),
     launchDate: out['Launch date'] ? String(toIso_(out['Launch date'])) : '',
     checkerUrl: String(out['Checker page link'] || '').trim()
   };
@@ -113,7 +115,7 @@ function writeSetting_(ss, key, value) {
   sh.appendRow([key, value, '']);
 }
 
-/** Roster rows with a tag. Returns { members: [{name, tag, active}], tags: { sp: 'SP' }, duplicates: ['BF'] }. */
+/** Roster rows with a tag. Returns { members: [{name, tag, active, email}], tags: { sp: 'SP' }, duplicates: ['BF'] }. */
 function readRoster_(ss) {
   var members = [], tags = {}, dup = [];
   sheetRows_(ss.getSheetByName(SHEET_ROSTER)).forEach(function (r) {
@@ -122,7 +124,8 @@ function readRoster_(ss) {
     var active = !(r[2] === false || /^(no|false|n)$/i.test(String(r[2])));
     var key = tag.toLowerCase();
     if (tags[key]) { if (dup.indexOf(tag) === -1) dup.push(tag); return; }
-    members.push({ name: name, tag: tag, active: active });
+    var email = [r[3], r[4]].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(function (v) { return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v); })[0] || '';
+    members.push({ name: name, tag: tag, active: active, email: email });
     if (active) tags[key] = tag;
   });
   return { members: members, tags: tags, duplicates: dup };

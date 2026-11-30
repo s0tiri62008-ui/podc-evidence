@@ -10,7 +10,7 @@ A Google Sheet with an attached script reads the club's negative briefs every ho
 
 | Stage 1 (built) | Stage 2 (not started) |
 | --- | --- |
-| Tracker sheet, hourly audit, shading, checker page, finalize gate, contribution counting, weekly digest, fix-formatting | Card builder, source checking, optional cross-check of tags against edit activity |
+| Tracker sheet, hourly audit, shading, checker page, finalize gate, contribution counting, daily emails to members about their own failing cards, weekly digest, fix-formatting | Card builder, source checking, optional cross-check of tags against edit activity |
 
 ## Documents
 

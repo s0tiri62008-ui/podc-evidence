@@ -4,11 +4,12 @@
 
 1. Research and write in the brief as usual.
 2. Write each card to the [club standard](evidence-standard.md) and end the citation with `Cut by` and your tag, for example `Cut by SP.`
-3. If a citation turns light red, the card has a problem. Open the **checker page**, pick the brief, and read what to fix. Each card links back to its place in the brief.
+3. If a citation turns light red, the card has a problem. You get an email listing your own failing cards and what to fix on each, with a link to its place in the brief. The **checker page** shows the same for every card in a brief.
 4. Fix it. The red clears within the hour, or straight away if you press **Re-check now**.
 
 Things worth knowing:
 
+- The email comes at most once a day, around 4 p.m., and only when your list has changed, with one reminder if nothing changes for a week. It covers only cards carrying your tag; a card with no tag belongs to nobody, so it shows only on the checker page.
 - Your card is counted the first time it passes every check with your tag on it. After that the count is yours even if the card is edited, moved or deleted.
 - The tag is removed automatically when the brief is finalized. Do not remove it yourself before then.
 - Changing a tag on someone else's card does not move the credit. It flags the card for a coach.
@@ -24,8 +25,8 @@ Things worth knowing:
 | Totals | Accepted cards and currently failing cards per member |
 | Briefs | Every brief in the two folders: cards, failing, blocking, status, and the Finalize box |
 | Cards | One row per card: status, problems, flags, who it is credited to, and a link |
-| Roster | Members and their tags |
-| Settings | Folder links, coach emails, digest day, shading on or off |
+| Roster | Members, their tags and their email addresses |
+| Settings | Folder links, coach emails, digest day, shading on or off, member emails on or off |
 | Log | What the tracker did and when |
 
 **Finalizing a brief**

@@ -1369,19 +1369,21 @@ function podcSetup() {
   if (!roster.members.length) msg += '\n\nThe Roster tab is empty. Add each member’s name and a unique tag.';
   if (roster.duplicates.length) msg += '\n\nThese tags appear more than once on the Roster and need to be made unique: ' + roster.duplicates.join(', ') + '.';
   if (!settings.coachEmails.length) msg += '\n\nNo coach emails are set, so no digest will be sent.';
+  if (settings.emailMembers && roster.members.length && !roster.members.some(function (x) { return x.email; })) msg += '\n\nNo member has an email on the Roster, so members will not be emailed about failing cards.';
   podcAlert_(msg);
 }
 
 function podcInstallTriggers_(ss, settings) {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     var fn = t.getHandlerFunction();
-    if (fn === 'podcHourly' || fn === 'podcSendDigest' || fn === 'podcOnEdit') ScriptApp.deleteTrigger(t);
+    if (fn === 'podcHourly' || fn === 'podcSendDigest' || fn === 'podcOnEdit' || fn === 'podcSendMemberEmails') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('podcHourly').timeBased().everyHours(1).create();
   var days = { sunday: 'SUNDAY', monday: 'MONDAY', tuesday: 'TUESDAY', wednesday: 'WEDNESDAY', thursday: 'THURSDAY', friday: 'FRIDAY', saturday: 'SATURDAY' };
   var day = days[String(settings.digestDay).toLowerCase()] || 'MONDAY';
   ScriptApp.newTrigger('podcSendDigest').timeBased().onWeekDay(ScriptApp.WeekDay[day]).atHour(7).create();
   ScriptApp.newTrigger('podcOnEdit').forSpreadsheet(ss).onEdit().create();
+  ScriptApp.newTrigger('podcSendMemberEmails').timeBased().everyDays(1).atHour(16).create();
 }
 
 /* ------------------------------------------------------------------ audit */
@@ -1670,6 +1672,67 @@ function podcSendDigest() {
   logEvent_(ss, sent ? 'Digest sent' : 'Digest not sent', sent ? settings.coachEmails.join(', ') : 'No coach emails in Settings.');
 }
 
+/* ---------------------------------------------------------- member emails */
+
+/** The failing cards that belong to one member: in a brief now, added since launch, carrying their tag. */
+function podcMemberFailing_(rows, tag) {
+  var key = String(tag).toLowerCase();
+  return rows.filter(function (r) {
+    return r.present && r.status === 'fail' && !r.prelaunch && String(r.contributor || '').toLowerCase() === key;
+  });
+}
+
+function podcBuildMemberEmail_(member, cards, settings) {
+  var byBrief = {}, order = [];
+  cards.forEach(function (r) { if (!byBrief[r.briefName]) { byBrief[r.briefName] = []; order.push(r.briefName); } byBrief[r.briefName].push(r); });
+  var h = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222">';
+  h += '<p>Hi ' + htmlEscape_(String(member.name).split(/\s+/)[0]) + ',</p>';
+  h += '<p>' + (cards.length === 1 ? 'One of your cards needs' : cards.length + ' of your cards need') + ' fixing before the brief can be finalized. The citation is shaded light red in the brief.</p>';
+  order.forEach(function (name) {
+    h += '<h3 style="margin:16px 0 4px">' + htmlEscape_(name) + '</h3><ul style="margin:0">';
+    byBrief[name].forEach(function (r) {
+      var label = htmlEscape_(r.tag || 'Card with no tag');
+      h += '<li style="margin-bottom:6px">' + (r.link ? '<a href="' + htmlEscape_(r.link) + '">' + label + '</a>' : label) + '<br>' + htmlEscape_(r.problems) + '</li>';
+    });
+    h += '</ul>';
+  });
+  h += '<p style="margin-top:16px">Fix the card in the brief. The red clears within the hour' + (settings.checkerUrl ? ', or straight away if you press Re-check now on the <a href="' + htmlEscape_(settings.checkerUrl) + '">checker page</a>' : '') + '.</p>';
+  h += '<p style="color:#666;font-size:12px">This is an automatic check of citation and quote format only. If you think it is wrong, tell a coach. You get this email only when your list changes, and a reminder after a week if nothing has.</p></div>';
+  return h;
+}
+
+/**
+ * Daily: emails each active member who has an address on the Roster their own failing cards.
+ * A member is emailed only when their list differs from the last one sent, or a week has passed.
+ */
+function podcSendMemberEmails() {
+  var ss = podcSpreadsheet_();
+  var settings = readSettings_(ss);
+  if (!settings.launchDate || !settings.emailMembers) return 0;
+  var props = PropertiesService.getScriptProperties();
+  var state = {};
+  try { state = JSON.parse(props.getProperty('PODC_MEMBER_MAIL') || '{}') || {}; } catch (e) { state = {}; }
+  var rows = readCards_(ss), now = podcNow_(), sent = [], skipped = 0;
+  var quota = (typeof MailApp.getRemainingDailyQuota === 'function') ? MailApp.getRemainingDailyQuota() : 100;
+  readRoster_(ss).members.forEach(function (m) {
+    var key = String(m.tag).toLowerCase();
+    if (!m.active || !m.email) return;
+    var cards = podcMemberFailing_(rows, m.tag);
+    if (!cards.length) { delete state[key]; return; }
+    var sig = String(hash53(cards.map(function (r) { return r.id + '|' + r.problems; }).sort().join('\n')));
+    var last = state[key];
+    var stale = last && (now.getTime() - new Date(last.at).getTime()) >= 7 * 86400000;
+    if (last && last.sig === sig && !stale) return;
+    if (quota - sent.length <= 5) { skipped++; return; }   // keep a few sends in reserve for coach alerts
+    MailApp.sendEmail({ to: m.email, subject: 'PODC evidence: ' + (cards.length === 1 ? '1 of your cards needs' : cards.length + ' of your cards need') + ' fixing', htmlBody: podcBuildMemberEmail_(m, cards, settings) });
+    state[key] = { sig: sig, at: now.toISOString() };
+    sent.push(m.tag);
+  });
+  props.setProperty('PODC_MEMBER_MAIL', JSON.stringify(state));
+  if (sent.length || skipped) logEvent_(ss, 'Member emails', (sent.length ? 'Sent to ' + sent.join(', ') + '.' : 'None sent.') + (skipped ? ' ' + skipped + ' held back by Google’s daily email limit; they will go tomorrow.' : ''));
+  return sent.length;
+}
+
 /* ------------------------------------------------------------- formatting */
 
 function podcFixFormatting() {
@@ -1914,6 +1977,7 @@ var SETTINGS_ROWS = [
   ['Coach emails', '', 'Who gets the weekly digest and alerts. Separate addresses with commas.'],
   ['Digest day', 'Monday', 'Day of the week the digest is sent.'],
   ['Shade failing citations', 'yes', 'yes or no. Shading is light red and clears itself when the card is fixed.'],
+  ['Email members', 'yes', 'yes or no. Each member with an email on the Roster gets an email listing their own failing cards, at most once a day and only when the list has changed.'],
   ['Launch date', '', 'Filled in by Set up. Cards that existed before this are never counted.'],
   ['Checker page link', '', 'Paste the web app link here after publishing the checker page. It is included in emails.']
 ];
@@ -1942,7 +2006,7 @@ function ensureTracker_() {
   ensureSheet_(ss, SHEET_TOTALS, ['Member', 'Tag', 'Accepted cards', 'Currently failing', 'First credit', 'Last credit']);
   ensureSheet_(ss, SHEET_BRIEFS, BRIEF_COLUMNS.map(function (c) { return c[1]; }));
   ensureSheet_(ss, SHEET_CARDS, CARD_COLUMNS.map(function (c) { return c[1]; }));
-  ensureSheet_(ss, SHEET_ROSTER, ['Name', 'Tag', 'Active', 'Notes']);
+  ensureSheet_(ss, SHEET_ROSTER, ['Name', 'Tag', 'Active', 'Email', 'Notes']);
   var st = ss.getSheetByName(SHEET_SETTINGS);
   if (!st) {
     st = ss.insertSheet(SHEET_SETTINGS);
@@ -1977,6 +2041,7 @@ function readSettings_(ss) {
     coachEmails: String(out['Coach emails'] || '').split(/[,;\s]+/).filter(function (e) { return /@/.test(e); }),
     digestDay: String(out['Digest day'] || 'Monday').trim(),
     shade: !/^(no|false|off|0)$/.test(shade),
+    emailMembers: !/^(no|false|off|0)$/.test(String(out['Email members'] == null || out['Email members'] === '' ? 'yes' : out['Email members']).toLowerCase()),
     launchDate: out['Launch date'] ? String(toIso_(out['Launch date'])) : '',
     checkerUrl: String(out['Checker page link'] || '').trim()
   };
@@ -1991,7 +2056,7 @@ function writeSetting_(ss, key, value) {
   sh.appendRow([key, value, '']);
 }
 
-/** Roster rows with a tag. Returns { members: [{name, tag, active}], tags: { sp: 'SP' }, duplicates: ['BF'] }. */
+/** Roster rows with a tag. Returns { members: [{name, tag, active, email}], tags: { sp: 'SP' }, duplicates: ['BF'] }. */
 function readRoster_(ss) {
   var members = [], tags = {}, dup = [];
   sheetRows_(ss.getSheetByName(SHEET_ROSTER)).forEach(function (r) {
@@ -2000,7 +2065,8 @@ function readRoster_(ss) {
     var active = !(r[2] === false || /^(no|false|n)$/i.test(String(r[2])));
     var key = tag.toLowerCase();
     if (tags[key]) { if (dup.indexOf(tag) === -1) dup.push(tag); return; }
-    members.push({ name: name, tag: tag, active: active });
+    var email = [r[3], r[4]].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(function (v) { return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v); })[0] || '';
+    members.push({ name: name, tag: tag, active: active, email: email });
     if (active) tags[key] = tag;
   });
   return { members: members, tags: tags, duplicates: dup };

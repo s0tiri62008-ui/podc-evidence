@@ -25,10 +25,10 @@ A second stage, not yet built, would add a card builder: a form that will not pr
 **For members**
 
 1. Write cards in the brief as usual, in the one club layout, ending the citation with a tag such as `Cut by SP.`
-2. If a citation turns light red, open the checker page, pick the brief, and read what to fix. Each problem links to its place in the brief.
+2. If one of your cards fails, its citation turns light red and you get an email listing what to fix on each of your cards, with a link to its place in the brief. Emails go out once a day and only when your list has changed. A checker page shows the same for any brief at any time.
 3. Fix it. The red clears within the hour.
 
-Members do not install anything, sign in to anything new, or see totals.
+Members do not install anything, sign in to anything new, or see totals. A member is only ever emailed about their own cards.
 
 **For coaches**
 
@@ -80,7 +80,7 @@ Because so many existing cards fail, **cards that exist on launch day are report
    - The permission Google asks for is broad: read and edit that account's Google Docs and Sheets, move files in its Drive, send email as it, and run on a schedule. The script only opens the two brief folders it is given, and all of its code is in this repository.
    - If that is more than you want on the club account, the fallback is a new free Google account made only for this and shared on the two folders.
 2. **Sign-off on the [evidence standard](evidence-standard.md).** Five points at the end of it need a coach's ruling, including the wording of "No author provided" style markers and whether citations are 10 pt or 8 pt.
-3. **A launch date**, and a roster with one unique tag per member. Two current debaters share initials, so initials alone are not enough.
+3. **A launch date**, and a roster with one unique tag and an email address per member. The roster lives in the tracker, which only coaches can open. Member emails can be switched off in Settings. Two current debaters share initials, so initials alone are not enough.
 
 ## Proposed rollout
 
@@ -94,7 +94,7 @@ Because so many existing cards fail, **cards that exist on launch day are report
 
 - **Cost**: none. It uses Google Sheets, Docs, Drive and Apps Script on a free account, well inside Google's free limits for a club this size. Google can change those limits.
 - **Upkeep**: update the roster when members change, and click "Start new season" once a year.
-- **Stopping it**: delete three scheduled triggers from one screen. Nothing else in the Drive depends on it, and the briefs are ordinary Google Docs throughout.
+- **Stopping it**: delete four scheduled triggers from one screen. Nothing else in the Drive depends on it, and the briefs are ordinary Google Docs throughout.
 
 ## Sources
 

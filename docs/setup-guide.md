@@ -40,8 +40,9 @@ On the **Settings** tab:
 | Coach emails | Addresses for the digest and alerts, separated by commas |
 | Digest day | A weekday name. The digest goes out around 7 a.m. |
 | Shade failing citations | `yes` or `no` |
+| Email members | `yes` or `no`. When yes, each member with an email on the Roster is emailed their own failing cards |
 
-On the **Roster** tab, add one row per member: name, a unique tag (initials work unless two members share them), and Active ticked.
+On the **Roster** tab, add one row per member: name, a unique tag (initials work unless two members share them), Active ticked, and the member's email address. A member with no email is simply not emailed; everything else works the same.
 
 ## 5. Launch
 
@@ -50,7 +51,7 @@ Choose **PODC > Set up** once more. It reads every brief in both folders and:
 - records every card that exists today as "Before launch". Those are reported but never counted and never block finalizing;
 - treats every brief already in the Final folder as report-only. Those are never shaded or moved;
 - shades failing citations in in-progress briefs;
-- starts the hourly check and the weekly digest.
+- starts the hourly check, the daily member emails and the weekly digest.
 
 If it says it ran out of time, run **Set up** again until it reports that setup is complete.
 
@@ -79,4 +80,4 @@ If you use `clasp`, the `apps-script/` folder is the project root and can be pus
 
 - The **Log** tab records credits, finalizing, briefs moved back, and any brief that could not be read.
 - **PODC > Check all briefs now** re-reads everything.
-- To stop the tool completely, open the Apps Script editor, click the clock (**Triggers**), and delete the three triggers. Nothing else in Drive depends on it.
+- To stop the tool completely, open the Apps Script editor, click the clock (**Triggers**), and delete the four triggers. Nothing else in Drive depends on it.
