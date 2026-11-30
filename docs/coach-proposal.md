@@ -55,7 +55,7 @@ The full rules are in the one-page [evidence standard](evidence-standard.md), wh
 
 ## What the rehearsal found
 
-Run against exported copies of four club briefs, the checker found 77 cards. 61 of them fail the single citation layout, mostly because older cards use a different order or lack a publication description. The problems it reports match the corrections coaches have already asked for in comments on those briefs, and it also caught an impossible date ("04 August 0000") and a malformed link.
+Run against exported copies of four club briefs, the checker found 75 cards. 62 of them fail at least one rule. About half of those fail only because the citation is in a different order from the single club layout or the title is not in quotation marks; the rest are missing something coaches already ask for, most often an author statement, a publication description or quotation marks around the quote. The problems it reports match the corrections coaches have already asked for in comments on those briefs, and it also caught an impossible date ("04 August 0000") and a malformed link.
 
 Because so many existing cards fail, **cards that exist on launch day are reported but never block a brief and are never counted.** Only cards added after launch must pass. Briefs already in the Final folder are left alone.
 
