@@ -14,6 +14,7 @@ A Google Sheet with an attached script reads the club's negative briefs every ho
 
 ## Documents
 
+- [Proposal for coaches](docs/coach-proposal.md): what it does, what was considered, what is needed
 - [Evidence standard](docs/evidence-standard.md): the rules, for coach sign-off
 - [Setup guide](docs/setup-guide.md): installing and launching
 - [Using it](docs/using-it.md): for members and coaches
